@@ -1,0 +1,99 @@
+# Khởi chạy toàn bộ hệ thống:  docker compose up -d --build
+# Sau đó mở:                   http://localhost:8080
+name: library
+
+services:
+  # Chạy một lần rồi thoát: sinh mật khẩu "sa" ngẫu nhiên vào volume db-secret nếu chưa có.
+  # Nhờ vậy mật khẩu database không nằm trong source code, Dockerfile hay file compose này.
+  secret-init:
+    image: busybox:1.37
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -s /secret/sa_password ]; then
+          echo "Sa$$(head -c 18 /dev/urandom | od -An -tx1 | tr -d ' \n')Z9" > /secret/sa_password
+          chmod 444 /secret/sa_password
+          echo "Da sinh mat khau sa moi."
+        else
+          echo "Da co mat khau sa, giu nguyen."
+        fi
+    volumes:
+      - db-secret:/secret
+    network_mode: none
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      secret-init:
+        condition: service_completed_successfully
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:-Developer}
+    # Đọc mật khẩu "sa" từ file trong volume db-secret rồi mới khởi động SQL Server
+    command:
+      - /bin/bash
+      - -c
+      - export MSSQL_SA_PASSWORD="$$(cat /run/db-secret/sa_password)" && exec /opt/mssql/bin/sqlservr
+    volumes:
+      # Dữ liệu database nằm trong volume: xóa hoặc tạo lại container không mất dữ liệu
+      - db-data:/var/opt/mssql
+      - db-secret:/run/db-secret:ro
+    networks:
+      - backend-net
+    # Không có "ports": SQL Server không mở cổng ra máy host, chỉ Backend trong backend-net gọi được
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$(cat /run/db-secret/sa_password)\" -C -Q \"SELECT 1\" -b -o /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: library-backend:1.0
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      # Tên máy "sqlserver" là tên service, được Docker Network phân giải; connection string không chứa mật khẩu
+      ConnectionStrings__LibraryDb: Server=sqlserver,1433;Database=${DB_NAME:-LibraryManagement};User Id=sa;TrustServerCertificate=True;
+      # Mật khẩu được Backend đọc từ file này lúc khởi động
+      Database__PasswordFile: /run/db-secret/sa_password
+      # Nạp 3 thể loại và 7 sách mẫu khi database còn trống
+      Database__SeedSampleData: ${SEED_SAMPLE_DATA:-true}
+    volumes:
+      - db-secret:/run/db-secret:ro
+    networks:
+      - backend-net
+      - frontend-net
+    # Không có "ports": Backend chỉ được gọi qua Nginx của Frontend
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    image: library-frontend:1.0
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      # Nginx chuyển tiếp /api/... tới địa chỉ này (tên service "backend" trong frontend-net)
+      BACKEND_URL: http://backend:8080
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    networks:
+      - frontend-net
+    restart: unless-stopped
+
+networks:
+  # Frontend <-> Backend
+  frontend-net:
+  # Backend <-> SQL Server. "internal": không có đường ra/vào Internet, Frontend không thuộc mạng này
+  backend-net:
+    internal: true
+
+volumes:
+  db-data:
+  db-secret:

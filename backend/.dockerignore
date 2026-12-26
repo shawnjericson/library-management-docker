@@ -1,0 +1,8 @@
+# Không gửi các thư mục này vào build context: build nhanh hơn, image không chứa file thừa
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+tests/
+Dockerfile
+.dockerignore

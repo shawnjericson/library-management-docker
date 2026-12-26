@@ -1,0 +1,67 @@
+### Gửi request trực tiếp từ Visual Studio / VS Code (REST Client) khi API đang chạy
+@baseUrl = http://localhost:5081
+
+### Bài 2 · Hiển thị thể loại
+GET {{baseUrl}}/api/categories
+
+### Bài 2 · Thêm thể loại
+POST {{baseUrl}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Kinh tế"
+}
+
+### Bài 2 · Thêm sách
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "Tuổi trẻ đáng giá bao nhiêu",
+  "author": "Rosie Nguyễn",
+  "price": 90000,
+  "quantity": 10,
+  "categoryId": 1
+}
+
+### Bài 2 · Xem sách theo Id
+GET {{baseUrl}}/api/books/1
+
+### Bài 2 · Sửa sách
+PUT {{baseUrl}}/api/books/1
+Content-Type: application/json
+
+{
+  "title": "Dế Mèn phiêu lưu ký",
+  "author": "Tô Hoài",
+  "price": 70000,
+  "quantity": 15,
+  "categoryId": 1
+}
+
+### Bài 2 · Xóa sách
+DELETE {{baseUrl}}/api/books/7
+
+### Bài 3 · Hiển thị sách kèm tên thể loại
+GET {{baseUrl}}/api/books
+
+### Bài 3 · Tìm sách theo tên hoặc tác giả
+GET {{baseUrl}}/api/books?keyword=hawking
+
+### Bài 3 · Lọc sách theo thể loại
+GET {{baseUrl}}/api/books?categoryId=1
+
+### Bài 3 · Lọc sách theo khoảng giá
+GET {{baseUrl}}/api/books?minPrice=50000&maxPrice=150000
+
+### Lỗi: giá = 0, số lượng âm, thể loại không tồn tại → 400
+POST {{baseUrl}}/api/books
+Content-Type: application/json
+
+{
+  "title": "",
+  "author": "Không tên",
+  "price": 0,
+  "quantity": -1,
+  "categoryId": 9999
+}

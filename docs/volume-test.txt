@@ -1,0 +1,85 @@
+PS> docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE     STATUS                        PORTS
+backend     Up About a minute (healthy)   8080/tcp
+frontend    Up About a minute (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+sqlserver   Up 2 minutes (healthy)        
+
+PS> docker compose down
+ Container library-frontend-1  Stopping
+ Container library-frontend-1  Stopped
+ Container library-frontend-1  Removing
+ Container library-frontend-1  Removed
+ Container library-backend-1  Stopping
+ Container library-backend-1  Stopped
+ Container library-backend-1  Removing
+ Container library-backend-1  Removed
+ Container library-sqlserver-1  Stopping
+ Container library-sqlserver-1  Stopped
+ Container library-sqlserver-1  Removing
+ Container library-sqlserver-1  Removed
+ Container library-secret-init-1  Stopping
+ Container library-secret-init-1  Stopped
+ Container library-secret-init-1  Removing
+ Container library-secret-init-1  Removed
+ Network library_backend-net  Removing
+ Network library_frontend-net  Removing
+ Network library_frontend-net  Removed
+ Network library_backend-net  Removed
+
+PS> docker compose ps -a --format "table {{.Service}}\t{{.Status}}"
+SERVICE   STATUS
+
+PS> docker volume ls --filter name=library --format "table {{.Name}}\t{{.Driver}}"
+VOLUME NAME         DRIVER
+library_db-data     local
+library_db-secret   local
+
+PS> docker compose up -d
+ Network library_backend-net  Creating
+ Network library_backend-net  Created
+ Network library_frontend-net  Creating
+ Network library_frontend-net  Created
+ Container library-secret-init-1  Creating
+ Container library-secret-init-1  Created
+ Container library-sqlserver-1  Creating
+ Container library-sqlserver-1  Created
+ Container library-backend-1  Creating
+ Container library-backend-1  Created
+ Container library-frontend-1  Creating
+ Container library-frontend-1  Created
+ Container library-secret-init-1  Starting
+ Container library-secret-init-1  Started
+ Container library-secret-init-1  Waiting
+ Container library-secret-init-1  Exited
+ Container library-sqlserver-1  Starting
+ Container library-sqlserver-1  Started
+ Container library-sqlserver-1  Waiting
+ Container library-sqlserver-1  Healthy
+ Container library-backend-1  Starting
+ Container library-backend-1  Started
+ Container library-backend-1  Waiting
+ Container library-backend-1  Healthy
+ Container library-frontend-1  Starting
+ Container library-frontend-1  Started
+
+PS> docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Ports}}"
+SERVICE     STATUS                           PORTS
+backend     Up 7 seconds (healthy)           8080/tcp
+frontend    Up 1 second (health: starting)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+sqlserver   Up 23 seconds (healthy)          
+
+PS> docker compose logs --no-log-prefix backend
+info: LibraryManagement.Api.Data.DatabaseInitializer[2]
+      Đã kết nối database 'LibraryManagement'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://[::]:8080
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+
+PS> docker compose logs --no-log-prefix secret-init
+Da co mat khau sa, giu nguyen.
+

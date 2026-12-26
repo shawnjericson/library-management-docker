@@ -1,0 +1,112 @@
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #1c2733;
+  --muted: #5b6b7b;
+  --border: #d9e0e7;
+  --primary: #1f5fbf;
+  --primary-dark: #184c99;
+  --danger: #b42318;
+  --danger-bg: #fdecea;
+  --ok: #1a7f4b;
+  --radius: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+.topbar { background: var(--primary); color: #fff; }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+.topbar h1 { margin: 0; font-size: 20px; font-weight: 600; }
+
+.status { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); white-space: nowrap; }
+.status.ok::before, .status.down::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #6ee7a8; }
+.status.down::before { background: #ffb4ab; }
+
+.layout { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start; padding-top: 20px; padding-bottom: 40px; }
+@media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.card h2 { margin: 0 0 16px; font-size: 17px; font-weight: 600; }
+
+.field { margin-bottom: 12px; min-width: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+
+input, select {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+input:focus, select:focus, .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+input.invalid, select.invalid { border-color: var(--danger); }
+
+.field-error { margin: 4px 0 0; min-height: 0; font-size: 13px; color: var(--danger); }
+.field-error:empty { display: none; }
+
+.btn {
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { background: #f0f3f6; }
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-primary { width: 100%; color: #fff; background: var(--primary); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-danger { padding: 5px 10px; font-size: 13px; color: var(--danger); border-color: #f1b8b3; }
+.btn-danger:hover { background: var(--danger-bg); }
+
+.category-form { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+.inline { display: flex; gap: 8px; }
+
+.list-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; flex-wrap: wrap; }
+.list-header h2 { margin: 0; }
+.list-header input { max-width: 300px; }
+.count { font-size: 13px; font-weight: 400; color: var(--muted); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 13px; color: var(--muted); background: #f8fafb; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr:hover { background: #f8fafb; }
+td.actions { text-align: right; width: 1%; }
+.out-of-stock { color: var(--danger); }
+
+.empty { margin: 20px 0 4px; text-align: center; color: var(--muted); }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 40px));
+  padding: 10px 16px;
+  color: #fff;
+  background: var(--ok);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.toast.error { background: var(--danger); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
